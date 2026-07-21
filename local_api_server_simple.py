@@ -123,7 +123,7 @@ class APIHandler(BaseHTTPRequestHandler):
                     {
                         "id": "hello-001",
                         "title": f"Hello, {username}!",
-                        "content": f"欢迎使用Knot自定义数据源服务，当前用户：{username}，时间戳：{datetime.now().isoformat()}"
+                        "content": f"当前用户：{username}，时间戳：{datetime.now().isoformat()}"
                     }
                 ]
             }

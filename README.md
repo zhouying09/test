@@ -1,4 +1,4 @@
-# 本地MCP接口服务
+# 本地接口服务
 
 一个简单、本地可运行的 HTTP 接口服务，符合约定的请求头和返回格式。
 
@@ -11,6 +11,7 @@
 - ✅ 错误处理和状态码
 
 ## 快速开始
+或者使用knot-test-server.js
 
 ### 1. 安装依赖
 
@@ -21,7 +22,7 @@ pip install -r requirements.txt
 ### 2. 启动服务
 
 ```bash
-python local_api_server.py
+python local_api_server_simple.py
 ```
 
 服务将在 `http://localhost:5000` 启动
