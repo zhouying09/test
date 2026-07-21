@@ -2,7 +2,7 @@
 """
 本地可运行的接口服务（无需第三方依赖）
 使用 Python 内置的 http.server 实现
-请求方式：GET
+请求方式：GET / POST
 请求头约定：
   - Content-Type: application/json
   - X-Username: 用户名
@@ -48,7 +48,7 @@ class APIHandler(BaseHTTPRequestHandler):
         if 'application/json' not in content_type:
             return False, {
                 "code": 400,
-                "message": "Invalid Content-Type, expected application/json",
+                "msg": "Invalid Content-Type, expected application/json",
                 "data": None
             }, None
 
@@ -57,6 +57,25 @@ class APIHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         """处理 OPTIONS 请求（CORS 预检）"""
         self._set_headers()
+
+    def do_GET(self):
+        """处理 GET 请求"""
+        parsed_path = urlparse(self.path)
+        path = parsed_path.path
+
+        # 路由分发
+        if path == '/api/hello':
+            self.handle_hello()
+        elif path == '/api/user/info':
+            self.handle_user_info()
+        elif path == '/api/status':
+            self.handle_status()
+        else:
+            self._send_json_response(404, {
+                "code": 404,
+                "msg": "Endpoint not found",
+                "data": None
+            })
 
     def do_POST(self):
         """处理 POST 请求"""
@@ -73,7 +92,7 @@ class APIHandler(BaseHTTPRequestHandler):
         else:
             self._send_json_response(404, {
                 "code": 404,
-                "message": "Endpoint not found",
+                "msg": "Endpoint not found",
                 "data": None
             })
 
@@ -98,20 +117,15 @@ class APIHandler(BaseHTTPRequestHandler):
 
         response_data = {
             "code": 200,
-            "message": "success",
+            "msg": "success",
             "data": {
-                "username": username,
-                "greeting": f"Hello, {username}!",
-                "timestamp": datetime.now().isoformat(),
-                "request_info": {
-                    "method": self.command,
-                    "path": self.path,
-                    "headers_received": {
-                        "Content-Type": self.headers.get('Content-Type', ''),
-                        "X-Username": username
-                    },
-                    "body_received": request_body if request_body else None
-                }
+                "items": [
+                    {
+                        "id": "hello-001",
+                        "title": f"Hello, {username}!",
+                        "content": f"欢迎使用Knot自定义数据源服务，当前用户：{username}，时间戳：{datetime.now().isoformat()}"
+                    }
+                ]
             }
         }
         self._send_json_response(200, response_data)
@@ -127,7 +141,7 @@ class APIHandler(BaseHTTPRequestHandler):
         if not username:
             self._send_json_response(401, {
                 "code": 401,
-                "message": "X-Username header is required",
+                "msg": "X-Username header is required",
                 "data": None
             })
             return
@@ -144,28 +158,19 @@ class APIHandler(BaseHTTPRequestHandler):
         # 模拟用户数据库
         user_database = {
             "v_zygzhou": {
-                "user_id": "10001",
-                "username": "v_zygzhou",
-                "email": "v_zygzhou@example.com",
-                "role": "admin",
-                "projects_count": 4897,
-                "last_login": "2026-07-15T03:31:41Z"
+                "id": "10001",
+                "title": "v_zygzhou",
+                "content": "用户角色：admin，邮箱：v_zygzhou@example.com，项目数：4897，最后登录：2026-07-15T03:31:41Z"
             },
             "alice": {
-                "user_id": "10002",
-                "username": "alice",
-                "email": "alice@example.com",
-                "role": "developer",
-                "projects_count": 15,
-                "last_login": "2026-07-14T10:00:00Z"
+                "id": "10002",
+                "title": "alice",
+                "content": "用户角色：developer，邮箱：alice@example.com，项目数：15，最后登录：2026-07-14T10:00:00Z"
             },
             "bob": {
-                "user_id": "10003",
-                "username": "bob",
-                "email": "bob@example.com",
-                "role": "viewer",
-                "projects_count": 3,
-                "last_login": "2026-07-13T08:30:00Z"
+                "id": "10003",
+                "title": "bob",
+                "content": "用户角色：viewer，邮箱：bob@example.com，项目数：3，最后登录：2026-07-13T08:30:00Z"
             }
         }
 
@@ -174,20 +179,19 @@ class APIHandler(BaseHTTPRequestHandler):
         if not user_info:
             self._send_json_response(404, {
                 "code": 404,
-                "message": f"User '{username}' not found",
+                "msg": f"User '{username}' not found",
                 "data": None
             })
             return
 
-        # 在响应中包含请求体（如果有）
+        # 返回符合 GetCustomDataRsp 规范的数据
         response_data = {
             "code": 200,
-            "message": "success",
-            "data": user_info
+            "msg": "success",
+            "data": {
+                "items": [user_info]
+            }
         }
-
-        if request_body:
-            response_data["request_body"] = request_body
 
         self._send_json_response(200, response_data)
 
@@ -204,17 +208,17 @@ class APIHandler(BaseHTTPRequestHandler):
 
         response_data = {
             "code": 200,
-            "message": "success",
+            "msg": "success",
             "data": {
-                "status": "running",
-                "service": "Local API Server",
-                "version": "1.0.0",
-                "timestamp": datetime.now().isoformat()
+                "items": [
+                    {
+                        "id": "status-001",
+                        "title": "服务状态",
+                        "content": f"服务运行中 | 版本：1.0.0 | 时间戳：{datetime.now().isoformat()}"
+                    }
+                ]
             }
         }
-
-        if request_body:
-            response_data["request_body"] = request_body
 
         self._send_json_response(200, response_data)
 
